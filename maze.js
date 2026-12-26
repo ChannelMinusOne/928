@@ -34,10 +34,12 @@ function steps(text, from, only) {
   return d;
 }
 
-// What the network's answer is worth.
+// What the network's answer is worth. `right`: the marks are exactly one shortest way. `other`: what it wrote over besides that.
 function judge(text, out) {
-  const s = text.indexOf("S"), g = text.indexOf("G"), best = steps(text, s)[g], marks = out.filter(c => c === "o").length;
-  const through = steps(text, s, j => j === g || out[j] === "o")[g], same = out.every((c, i) => c === text[i] || c === "o" && text[i] === " ");
-  return { best, marks, through, right: same && through === best && marks === best - 1 };
+  const s = text.indexOf("S"), g = text.indexOf("G"), best = steps(text, s)[g], other = [];
+  let marks = 0;
+  out.forEach((c, i) => { if (c === "o" && text[i] === " ") marks++; else if (c !== text[i]) other.push(i); });
+  const through = steps(text, s, j => j === g || out[j] === "o")[g];
+  return { best, marks, through, other, right: through === best && marks === best - 1 };
 }
 if (typeof module === "object") module.exports = { newMaze, steps, judge, COLS };

@@ -28,14 +28,15 @@ function play() {
 }
 
 function tell() {
-  const loop = `Round ${shown.loop.toLocaleString("en-US")}. `, marks = shown.out.filter(c => c === "o").length, reached = shown.cells.reduce((n, c) => n + (c === 2), 0);
+  const loop = `Round ${shown.loop.toLocaleString("en-US")}. `, marks = shown.out.filter((c, i) => c === "o" && text[i] === " ").length, reached = shown.cells.reduce((n, c) => n + (c === 2), 0);
   if (!shown.done) { $("state").textContent = loop + (marks ? "It marks the way." : reached > 1 ? "It searches from the exit, one step per round." : "Every cell is finding out where it is."); return; }
-  const j = judge(text, shown.out), scribble = shown.out.filter((c, i) => c !== text[i] && !(c === "o" && text[i] === " ")).length, k = changed(), but = k ? `With ${k} square${k > 1 ? "s" : ""} changed, ` : "";
-  const line = j.right ? [k ? `${but}it still finds the way.` : "It found the way.", `${j.best} steps, and no way is shorter.`]
-    : scribble ? [k ? `${but}it lost its mind.` : "It lost its mind.", `It wrote over ${scribble} cell${scribble > 1 ? "s" : ""} of the maze.`]
-    : !marks ? [k ? `${but}it doesn't find the way.` : "It didn't find the way.", "It gave the maze back without a single mark."]
-    : j.through >= 0 ? [k ? `${but}it gets through, but not cleanly.` : "It got through, but not cleanly.", `${marks} marks where ${j.best - 1} would do.`]
-    : [k ? `${but}it gets lost.` : "It got lost.", `It marked ${marks} cell${marks > 1 ? "s" : ""}, and they don't lead to the exit.`];
+  const j = judge(text, shown.out), k = changed(), but = k ? `With ${k} square${k > 1 ? "s" : ""} changed, ` : "", over = new Set(j.other.map(i => text[i])), some = n => `${n} cell${n > 1 ? "s" : ""}`;
+  const line = j.right && !over.size ? [k ? `${but}it still finds the way.` : "It found the way.", `${j.best} steps, and no way is shorter.`]
+    : j.right ? [k ? `${but}it still finds the way.` : "It found the way.", `But it wrote over ${over.has("#") || over.has(" ") ? some(j.other.length) : over.has("G") ? over.has("S") ? "the start and the exit" : "the exit" : over.has("S") ? "the start" : "the line breaks"}.`]
+    : over.has("#") || over.has(" ") ? [k ? `${but}it lost its mind.` : "It lost its mind.", `It wrote over ${some(j.other.length)} of the maze.`]
+    : !j.marks ? [k ? `${but}it doesn't find the way.` : "It didn't find the way.", "It gave the maze back without a single mark."]
+    : j.through >= 0 ? [k ? `${but}it gets through, but not cleanly.` : "It got through, but not cleanly.", `${j.marks} marks where ${j.best - 1} would do.`]
+    : [k ? `${but}it gets lost.` : "It got lost.", `It marked ${some(j.marks)}, and they don't lead to the exit.`];
   $("state").innerHTML = "<b></b> <span></span>";
   $("state").firstChild.textContent = line[0]; $("state").lastChild.textContent = line[1];
 }

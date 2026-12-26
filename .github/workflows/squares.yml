@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mazes: { default: "50" }
+      only: { default: "" }
 permissions:
   contents: read
 jobs:
@@ -12,15 +13,16 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { machine: [0, 1, 2, 3] }
+      matrix: { machine: [0, 1, 2, 3, 4, 5] }
     steps:
       - uses: actions/checkout@v7
       - run: |
-          for c in 0 1 2 3; do node measure/squares.js $((${{ matrix.machine }} * 4 + c)) 16 ${{ inputs.mazes }} > part-$c.csv & done; wait
+          for c in 0 1 2 3; do node measure/squares.js $((${{ matrix.machine }} * 4 + c)) 24 ${{ inputs.mazes }} "${{ inputs.only }}" > part-$c.csv & done; wait
           cat part-*.csv | tee squares-${{ matrix.machine }}.csv
       - uses: actions/upload-artifact@v7
         with: { name: "squares-${{ matrix.machine }}", path: "squares-*.csv" }
   whole:
+    if: inputs.only == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
