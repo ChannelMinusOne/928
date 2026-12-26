@@ -62,6 +62,8 @@ One maze, 136 times, each time with a different lit square out. Yellow is what t
 
 Most trained networks would hardly notice one missing number. This one was written like a program, and nearly every number has a job.
 
+The 14 that don't matter can all go at the same time. We put lit squares out one after the other and kept every one out that wasn't missed, four times in a random order (`measure/fewer.js`): three times it ended with the same number, 122 lit squares, and still solved 200 of 200 new mazes. The fourth time it also lost one of the two that only matter now and then, and failed.
+
 To repeat it: Actions, `squares` (everything) or `broken` (one maze, round by round), or `node measure/squares.js 0 1 50`.
 
 ## The same AI in another order
