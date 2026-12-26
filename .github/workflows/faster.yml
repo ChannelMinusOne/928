@@ -1,0 +1,19 @@
+# Does the faster net.js say the same as the one before?
+name: faster
+on:
+  workflow_dispatch:
+    inputs:
+      pictures: { default: "ai.png smiley.png" }
+permissions:
+  contents: read
+jobs:
+  faster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - run: |
+          git show 704c314:net.js > old.js
+          for c in 0 1 2 3; do node measure/faster.js ../old.js $((4001 + c * 5)) $((4005 + c * 5)) ${{ inputs.pictures }} > part-$c.txt & done; wait
+          cat part-*.txt

@@ -69,49 +69,47 @@ class Net {
 const columns = (n, k) => Array.from({ length: k }, () => new Float64Array(n));
 
 // Softmax attention. `back` means a cell may only look at itself and at what comes before it.
-// A score 746 below the best one counts for exactly nothing in 64-bit numbers and is left out.
 // Most cells ask what the cell one or two places before them asked, so that answer is used again (or continued).
 function attention(n, Q, K, V, M, back) {
-  const dk = Q.length, dv = V.length, root = Math.sqrt(dk);
+  const root = Math.sqrt(Q.length);
   let one = null, two = null;
   for (let i = 0; i < n; i++) {
-    const q = Q.map(c => c[i] / root);
-    let s = one && same(one.q, q) ? one : two && same(two.q, q) ? two : { q, upTo: 0, top: -Infinity, sum: 0, many: 0, who: new Int32Array(back ? 64 : 0), score: new Float64Array(back ? 64 : 0), mix: new Float64Array(dv) };
-    if (back) for (let j = s.upTo; j <= i; j++) further(s, j, dk === 1 ? q[0] * K[0][j] : q[0] * K[0][j] + q[1] * K[1][j], V);
-    else if (!s.upTo) everywhere(s, n, K, V);
-    s.upTo = i + 1;
-    for (let d = 0; d < dv; d++) M[d][i] = s.mix[d] / s.sum;
+    const q = Q.map(c => c[i] / root), s = one && same(one.q, q) ? one : two && same(two.q, q) ? two : { q, upTo: 0, top: -Infinity, sum: 0, mix: new Float64Array(V.length), who: [], had: [] };
+    ask(s, back ? i + 1 : n, K, V);
+    for (let d = 0; d < V.length; d++) M[d][i] = s.mix[d] / s.sum;
     if (s === one) continue;
     two = one; one = s;
   }
 }
 const same = (a, b) => { for (let d = 0; d < a.length; d++) if (Math.abs(a[d] - b[d]) > 1e-12 * Math.abs(a[d])) return false; return true; };
 
-const score = new Float64Array(4096);
-function everywhere(s, n, [k0, k1, k2, k3, k4], V) {
-  const [a, b, c, d, e] = s.q;
-  let top = -Infinity;
-  for (let j = 0; j < n; j++) { const x = a * k0[j] + b * k1[j] + c * k2[j] + d * k3[j] + e * k4[j]; score[j] = x; if (x > top) top = x; }
-  const least = top - 746;
-  for (let j = 0; j < n; j++) if (score[j] > least) { const w = Math.exp(score[j] - top); s.sum += w; for (let v = 0; v < V.length; v++) s.mix[v] += w * V[v][j]; }
-}
-function further(s, j, x, V) {
-  if (x > s.top) {
-    // A new best one: the old scores shrink next to it.
-    let many = 0;
-    s.top = x; s.sum = 0; s.mix.fill(0);
-    for (let p = 0; p < s.many; p++) if (s.score[p] - x > -746) { s.who[many] = s.who[p]; s.score[many] = s.score[p]; add(s, s.who[many], s.score[many], V); many++; }
-    s.many = many;
+// Puts a question to every cell before `end` that hasn't heard it yet.
+// A score 60 below the best one counts for less than the last digit of a 64-bit number and is left out.
+// `who` had a say so far, with which score (`had`). More than 40 aren't written down, then everybody is asked again if need be.
+const FAR = 60, score = new Float64Array(4096), say = new Float64Array(4096), who = new Int32Array(4096);
+function ask(s, end, K, V) {
+  let from = s.upTo, top = s.top, many = 0;
+  if (from === end) return;
+  for (;; from = 0) {
+    score.fill(0, from, end);
+    for (let d = 0; d < K.length; d++) for (let j = from, x = s.q[d], k = K[d]; j < end; j++) score[j] += x * k[j];
+    for (let j = from; j < end; j++) if (score[j] > top) top = score[j];
+    if (!from || top === s.top || s.who) break;
   }
-  if (x - s.top > -746) {
-    if (s.many === s.who.length) { const w = new Int32Array(2 * s.many), c = new Float64Array(2 * s.many); w.set(s.who); c.set(s.score); s.who = w; s.score = c; }
-    s.who[s.many] = j; s.score[s.many++] = x;
-    add(s, j, x, V);
+  if (top !== s.top || !from) {
+    // A new best one: next to it all the others count for less.
+    const { who: old, had } = s;
+    s.sum = 0; s.mix.fill(0); s.who = []; s.had = [];
+    if (from) for (let p = 0; p < old.length; p++) if (had[p] > top - FAR) { score[old[p]] = had[p]; many = speak(s, old[p], top, many); }
   }
+  for (let j = from; j < end; j++) if (score[j] > top - FAR) many = speak(s, j, top, many);
+  for (let d = 0; d < V.length; d++) { const v = V[d]; let x = s.mix[d]; for (let p = 0; p < many; p++) x += say[p] * v[who[p]]; s.mix[d] = x; }
+  s.top = top; s.upTo = end;
 }
-function add(s, j, x, V) {
-  const w = Math.exp(x - s.top);
-  s.sum += w;
-  for (let v = 0; v < V.length; v++) s.mix[v] += w * V[v][j];
+function speak(s, j, top, many) {
+  who[many] = j;
+  s.sum += say[many] = Math.exp(score[j] - top);
+  if (s.who) if (s.who.length < 40) { s.who.push(j); s.had.push(score[j]); } else s.who = null;
+  return many + 1;
 }
 if (typeof module === "object") module.exports = { Net, LOOPS };
