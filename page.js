@@ -61,7 +61,7 @@ function paintAI() {
   draw(v, now, Math.round(Math.min(720, v.parentNode.clientWidth) * dots));
   if (pen >= 0) {
     const s = v.width / FULL[0], c = v.getContext("2d");
-    c.strokeStyle = "#fff"; c.lineWidth = 3 * s; c.beginPath(); c.roundRect((EDGE + pen % WIDE * SIZE) * s, (EDGE + Math.floor(pen / WIDE) * SIZE) * s, SIZE * s, SIZE * s, 9 * s); c.stroke();
+    c.strokeStyle = "#fff"; c.lineWidth = 3 * s; c.beginPath(); (c.roundRect || c.rect).call(c, (EDGE + pen % WIDE * SIZE) * s, (EDGE + Math.floor(pen / WIDE) * SIZE) * s, SIZE * s, SIZE * s, 9 * s); c.stroke();
   }
   $("back").hidden = $("link").hidden = !changed();
 }
@@ -92,7 +92,7 @@ function nearest(e) {
 async function look(blob) {
   let bitmap;
   try { bitmap = await createImageBitmap(blob); } catch { return null; }
-  const small = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height)), v = document.createElement("canvas"), c = v.getContext("2d", { willReadFrequently: true });
+  const small = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height)), v = document.createElement("canvas"), c = v.getContext("2d", { willReadFrequently: true });
   v.width = Math.round(bitmap.width * small); v.height = Math.round(bitmap.height * small);
   c.drawImage(bitmap, 0, 0, v.width, v.height);
   return read(c.getImageData(0, 0, v.width, v.height).data, v.width, v.height);
@@ -125,7 +125,9 @@ function arrive() {
   paintAI(); start();
 }
 
-$("ai").addEventListener("click", e => { const n = e.pointerType === "touch" && brush < 0 ? nearest(e) : where(e); if (n >= 0) { pen = -1; touch(n); } });
+let kind = "";
+$("ai").addEventListener("pointerdown", e => { kind = e.pointerType; });
+$("ai").addEventListener("click", e => { const n = kind === "touch" && brush < 0 ? nearest(e) : where(e); if (n >= 0) { pen = -1; touch(n); } });
 $("ai").addEventListener("pointermove", e => { const n = where(e); if (ready && e.pointerType === "mouse" && n >= 0 && now[n]) about(n); });
 $("ai").addEventListener("keydown", e => {
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -WIDE, ArrowDown: WIDE }[e.key];

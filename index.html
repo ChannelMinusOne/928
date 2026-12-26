@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://channelminusone.github.io/928/card.png">
 <meta property="og:url" content="https://channelminusone.github.io/928/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0d0d10">
+<meta name="theme-color" content="#050507">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -39,7 +39,7 @@
 <p>A network like this is a list of numbers and a recipe for multiplying them. The recipe is the same for every transformer. The numbers make the difference, and here there are few enough to paint: 43 different ones, so 43 colors. Yellow to red are above zero, turquoise to violet below.</p>
 <p>This page has the recipe and the color table. It doesn't have the weights. It reads them from the picture above each time you open it.</p>
 <h2>What it does all that time</h2>
-<p>It runs the same few steps 1,415 times. For the first 944 rounds nothing seems to happen: every cell of the maze finds out where it is, by asking the cell before it. Then the search starts at the exit and takes one step per round, down every corridor at once. When it touches the start, the way back lights up.</p>
+<p>It runs the same few steps up to 1,415 times. For the first 944 rounds nothing seems to happen: every cell of the maze finds out where it is, by asking the cell before it. Then the search starts at the exit and takes one step per round, down every corridor at once. When it touches the start, the way back lights up.</p>
 <h2>Who made it</h2>
 <p>Nobody trained it. Claude Opus 5.5 wrote the weights for <a href="https://arxiv.org/abs/2612.41432">LoopedWSP</a>, a paper by Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker, Salman Khan and Fahad Shahbaz Khan. They allowed 1,000 weights, and it needed 928. It solved all 1,000 mazes of their test. The picture, the mazes and this page are ours.</p>
 <p>People have put networks into pictures before, one of them into a single pixel: <a href="https://github.com/dvelton/ai-pixel">ai-pixel</a>, <a href="https://github.com/255jli/TensorRGBA">TensorRGBA</a>, <a href="https://huggingface.co/bench-labs/pixelmodel-v1">PixelModel</a>, <a href="https://github.com/AyazAI/selfie-aware">Selfie-aware</a>.</p>
