@@ -39,7 +39,7 @@ The squares go row by row, 29 in a row, table after table:
 
 For the first 944 rounds every cell finds out where it is, by asking the cell before it. Its place in the row is an angle, 1/31 of a circle per cell, which is why the mazes have to be 30 cells wide. Then the search starts at the exit and takes one step per round, in all directions. When it touches the start, the way back is marked cell by cell. On the page you see all of this as it happens.
 
-`net.js` works out equal questions only once and stops when a round changes nothing. Neither changes an answer.
+`net.js` works out equal questions only once, skips zeros and stops when a round changes nothing. None of that changes an answer of the untouched network: its numbers stay finite. Some of the broken ones run into infinity. Then numpy, which the authors use, makes "not a number" out of infinity times zero, and this code doesn't. That can change how a network fails, not whether it does.
 
 ## What it can and can't do without
 
@@ -63,6 +63,10 @@ One maze, 136 times, each time with a different lit square out. Yellow is what t
 Most trained networks would hardly notice one missing number. This one was written like a program, and nearly every number has a job.
 
 To repeat it: Actions, `squares` (everything) or `broken` (one maze, round by round), or `node measure/squares.js 0 1 50`.
+
+## The same AI in another order
+
+A cell keeps twelve numbers, and it doesn't matter which one comes first. The same goes for the nine neurons and for the columns inside each attention head. Let them trade places, in every table at once, and the picture changes while the network stays the same. There are up to 12! × 9! × 2! × 5! × 6! × 4! × 2! ways to do that, about 1.4 × 10²¹. We tried four of them (`measure/shuffled.js`): more than 210 squares looked different, and all answers were the same on 50 of 50 mazes.
 
 ## Files
 

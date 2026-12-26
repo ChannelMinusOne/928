@@ -1,0 +1,30 @@
+# Does a drawing hurt the network? Every picture gets the same mazes.
+name: drawing
+on:
+  workflow_dispatch:
+    inputs:
+      pictures: { default: "ai.png drawings/smiley.png" }
+      from: { default: "3001" }
+      each: { default: "50" }
+      machines: { default: "[0, 1, 2, 3, 4]" }
+permissions:
+  contents: read
+jobs:
+  drawing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { machine: "${{ fromJSON(inputs.machines) }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          PICTURES: ${{ inputs.pictures }}
+          FROM: ${{ inputs.from }}
+          EACH: ${{ inputs.each }}
+        run: |
+          for c in 0 1 2 3; do (
+            a=$((FROM + (${{ matrix.machine }} * 4 + c) * EACH))
+            for p in $PICTURES; do node measure/drawing.js $p $a $((a + EACH - 1)); done > part-$c.txt
+          ) & done; wait
+          cat part-*.txt
