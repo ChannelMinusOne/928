@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), COUNT = WIDE * HIGH;
 // Which square belongs to which table of the network, and what that table is for.
 const ROLES = [[84, "what each sign of the maze means"], [36, "whether a cell is the first, an odd or an even one"], [96, "what a cell asks the others"], [96, "what a cell can be found by"], [144, "what a cell tells the others"], [144, "where a cell keeps what it was told"], [108, "what a neuron listens to"], [9, "when a neuron fires"], [108, "what a neuron changes"], [12, "what every cell gets each round"], [84, "what gets written in the end"], [7, "what gets written in the end"]];
-let ours, now, text, run = 0, worker, frames = [], shown, since, brush = -1, pen = -1, ready = false;
+let verdict = "", ours, now, text, run = 0, worker, frames = [], shown, since, brush = -1, pen = -1, ready = false;
 
 const HINT = "Tap a lit square to put it out. Tap it again to light it.";
 const changed = () => now.reduce((n, k, i) => n + (k !== ours[i]), 0);
@@ -10,7 +10,7 @@ const number = x => (x < 0 ? "−" : "") + (Math.abs(x) >= 1 ? Math.abs(x).toLoc
 const role = n => { for (const [size, what] of ROLES) { if (n < size) return what; n -= size; } };
 
 function start() {
-  run++; frames = []; shown = null; since = new Int32Array(text.length);
+  run++; frames = []; shown = null; verdict = ""; since = new Int32Array(text.length);
   if (worker) worker.terminate();
   worker = new Worker("worker.js");
   worker.onmessage = e => { if (e.data.id === run) frames.push(e.data); };
@@ -37,7 +37,8 @@ function tell() {
     : over.has("#") || over.has(" ") ? [k ? `${but}it lost its mind.` : "It lost its mind.", `It wrote over ${some(j.other.length)} of the maze.`]
     : !j.marks ? [k ? `${but}it doesn't find the way.` : "It didn't find the way.", "It gave the maze back without a single mark."]
     : j.through >= 0 ? [k ? `${but}it gets through, but not cleanly.` : "It got through, but not cleanly.", `${j.marks} marks where ${j.best - 1} would do.`]
-    : [k ? `${but}it gets lost.` : "It got lost.", `It marked ${some(j.marks)}, and they don't lead to the exit.`];
+    : [k ? `${but}it gets lost.` : "It got lost.", `It marked ${some(j.marks)}, and ${j.marks > 1 ? "they don't" : "it doesn't"} lead to the exit.`];
+  verdict = j.right ? "and it still finds the way" : !over.size && !j.marks ? "and it doesn't find the way any more" : over.has("#") || over.has(" ") ? "and it lost its mind" : j.through >= 0 ? "and now it marks too much" : "and it gets lost";
   $("state").innerHTML = "<b></b> <span></span>";
   $("state").firstChild.textContent = line[0]; $("state").lastChild.textContent = line[1];
 }
@@ -65,7 +66,7 @@ function paintAI() {
     const s = v.width / FULL[0], c = v.getContext("2d");
     c.strokeStyle = "#fff"; c.lineWidth = 3 * s; c.beginPath(); (c.roundRect || c.rect).call(c, (EDGE + pen % WIDE * SIZE) * s, (EDGE + Math.floor(pen / WIDE) * SIZE) * s, SIZE * s, SIZE * s, 9 * s); c.stroke();
   }
-  $("back").hidden = $("link").hidden = !changed();
+  $("back").hidden = $("link").hidden = $("post").hidden = !changed();
 }
 
 const about = n => { $("square").textContent = `Row ${Math.floor(n / WIDE) + 1}, square ${n % WIDE + 1}: ${number(COLORS[now[n]][0])}. It has to do with ${role(n)}.`; };
@@ -166,6 +167,11 @@ $("link").addEventListener("click", async () => {
   history.replaceState(null, "", "#" + pack());
   try { await navigator.clipboard.writeText(location.href); $("note").textContent = "The link is on your clipboard. Whoever opens it gets this AI, with your changes."; }
   catch { $("note").textContent = "The link is in the address bar now."; }
+});
+$("post").addEventListener("click", () => {
+  const k = changed(), out = now.every((c, i) => c === ours[i] || !c), many = k > 1 ? `${k} squares` : "one square";
+  history.replaceState(null, "", "#" + pack());
+  window.open("https://x.com/intent/post?" + new URLSearchParams({ text: `I ${out ? "put out" : "changed"} ${many} of this AI${verdict ? ", " + verdict : ""}.`, url: location.href }), "_blank", "noopener");
 });
 $("file").addEventListener("change", e => { bring(e.target.files[0]); e.target.value = ""; });
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("over"); });
