@@ -1,0 +1,14 @@
+# The same network with its numbers in a different order: does it still give the same answers?
+name: shuffled
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  shuffled:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for s in 1 2 3 4; do node measure/shuffled.js $s 1 50 > part-$s.txt & done; wait
+          cat part-*.txt
