@@ -103,7 +103,7 @@ On the page, *Paint with a color* shows a dot on every zero that is harmless alo
 
 - `ai.png`: the network
 - `smiley.png`: the same network with a face drawn on it
-- `drawings/`: the first eight faces, which broke it, and two more with what they solved
+- `drawings/`: the first eight faces, in the order above, and two more with what they solved
 - `read.js`: picture to weights and back, also from screenshots
 - `room.js`: which zeros can be lit, for the dots
 - `net.js`, `worker.js`: the arithmetic
