@@ -1,0 +1,20 @@
+# Do the shortcuts of net.js matter?
+name: shortcut
+on:
+  workflow_dispatch:
+    inputs:
+      mazes: { default: "6158 6188 6269 6942 6138 6313" }
+permissions:
+  contents: read
+jobs:
+  shortcut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          node measure/shortcut.js smiley.png 1e-12 60 ${{ inputs.mazes }} > a.txt &
+          node measure/shortcut.js smiley.png 0 60 ${{ inputs.mazes }} > b.txt &
+          node measure/shortcut.js smiley.png 1e-12 746 ${{ inputs.mazes }} > c.txt &
+          node measure/shortcut.js smiley.png 0 746 ${{ inputs.mazes }} > d.txt &
+          wait; cat a.txt b.txt c.txt d.txt

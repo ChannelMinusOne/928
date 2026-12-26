@@ -81,12 +81,15 @@ function attention(n, Q, K, V, M, back) {
     two = one; one = s;
   }
 }
-const same = (a, b) => { for (let d = 0; d < a.length; d++) if (Math.abs(a[d] - b[d]) > 1e-12 * Math.abs(a[d])) return false; return true; };
+// Two shortcuts: `near` is how close two questions may be to share one answer, `far` how far below the best a score is left out.
+// shortcuts(0, 746) takes none: only equal questions share, and only what is exactly zero is left out.
+let near = 1e-12, far = 60;
+const shortcuts = (a, b) => { near = a; far = b; };
+const same = (a, b) => { for (let d = 0; d < a.length; d++) if (Math.abs(a[d] - b[d]) > near * Math.abs(a[d])) return false; return true; };
 
 // Puts a question to every cell before `end` that hasn't heard it yet.
-// A score 60 below the best one counts for less than the last digit of a 64-bit number and is left out.
 // `who` had a say so far, with which score (`had`). More than 40 aren't written down, then everybody is asked again if need be.
-const FAR = 60, score = new Float64Array(4096), say = new Float64Array(4096), who = new Int32Array(4096);
+const score = new Float64Array(4096), say = new Float64Array(4096), who = new Int32Array(4096);
 function ask(s, end, K, V) {
   let from = s.upTo, top = s.top, many = 0;
   if (from === end) return;
@@ -100,9 +103,9 @@ function ask(s, end, K, V) {
     // A new best one: next to it all the others count for less.
     const { who: old, had } = s;
     s.sum = 0; s.mix.fill(0); s.who = []; s.had = [];
-    if (from) for (let p = 0; p < old.length; p++) if (had[p] > top - FAR) { score[old[p]] = had[p]; many = speak(s, old[p], top, many); }
+    if (from) for (let p = 0; p < old.length; p++) if (had[p] > top - far) { score[old[p]] = had[p]; many = speak(s, old[p], top, many); }
   }
-  for (let j = from; j < end; j++) if (score[j] > top - FAR) many = speak(s, j, top, many);
+  for (let j = from; j < end; j++) if (score[j] > top - far) many = speak(s, j, top, many);
   for (let d = 0; d < V.length; d++) { const v = V[d]; let x = s.mix[d]; for (let p = 0; p < many; p++) x += say[p] * v[who[p]]; s.mix[d] = x; }
   s.top = top; s.upTo = end;
 }
@@ -112,4 +115,4 @@ function speak(s, j, top, many) {
   if (s.who) if (s.who.length < 40) { s.who.push(j); s.had.push(score[j]); } else s.who = null;
   return many + 1;
 }
-if (typeof module === "object") module.exports = { Net, LOOPS };
+if (typeof module === "object") module.exports = { Net, LOOPS, shortcuts };
