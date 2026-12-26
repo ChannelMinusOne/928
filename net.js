@@ -81,9 +81,9 @@ function attention(n, Q, K, V, M, back) {
     two = one; one = s;
   }
 }
-// Two shortcuts: `near` is how close two questions may be to share one answer, `far` how far below the best a score is left out.
-// shortcuts(0, 746) takes none: only equal questions share, and only what is exactly zero is left out.
-let near = 1e-12, far = 60;
+// `near` is how close two questions may be to share one answer, `far` how far below the best a score has to be to be left out.
+// As it is, nothing is lost: only equal questions share, and only what is exactly zero in 64-bit numbers is left out.
+let near = 0, far = 746;
 const shortcuts = (a, b) => { near = a; far = b; };
 const same = (a, b) => { for (let d = 0; d < a.length; d++) if (Math.abs(a[d] - b[d]) > near * Math.abs(a[d])) return false; return true; };
 

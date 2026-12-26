@@ -2,7 +2,8 @@
 // Puts out every lit square of the picture, one at a time, and lets the network try the same mazes each time.
 //   node measure/squares.js PART PARTS MAZES ["SQUARE SQUARE ..."]     one line per square: square, value, and how many runs were right, smudged, unclean, lost, nothing, scribble
 //   node measure/squares.js whole FROM TO        the untouched picture on the mazes FROM to TO
-const { Net, LOOPS } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze } = require("./dice.js");
+const { Net, LOOPS, shortcuts } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze } = require("./dice.js");
+shortcuts(1e-12, 746);
 const picture = png(__dirname + "/../ai.png"), colors = read(picture.pixels, picture.width, picture.height);
 if (!colors || colors.length !== 928) throw Error("the picture could not be read");
 

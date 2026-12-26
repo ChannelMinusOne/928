@@ -3,7 +3,8 @@
 // trade places: as long as every table goes along, the network works out the same thing. Only the picture changes.
 //   node measure/shuffled.js SEED FROM TO      mazes FROM to TO; every answer has to equal the one of the untouched picture
 //   node measure/shuffled.js SEED              just the 928 color numbers
-const { Net, LOOPS } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze, dice } = require("./dice.js");
+const { Net, LOOPS, shortcuts } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze, dice } = require("./dice.js");
+shortcuts(1e-12, 746);
 const TABLES = [["e0", 7, 12], ["e1", 3, 12], ["q", 12, 8], ["k", 12, 8], ["v", 12, 12], ["o", 12, 12], ["w1", 12, 9], ["b1", 1, 9], ["w2", 9, 12], ["b2", 1, 12], ["w", 12, 7], ["b", 1, 7]];
 
 function shuffled(colors, seed) {

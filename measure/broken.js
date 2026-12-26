@@ -3,7 +3,8 @@
 //   node measure/broken.js MAZE PART PARTS > part.jsonl
 // In a frame, one sign per cell: 0 doesn't know its place yet, 1 knows it, 2 reached by the search, 3 on the way,
 // o marked as the way in the answer, x written over.
-const { Net, LOOPS } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze } = require("./dice.js");
+const { Net, LOOPS, shortcuts } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze } = require("./dice.js");
+shortcuts(1e-12, 746);
 const picture = png(__dirname + "/../ai.png"), colors = read(picture.pixels, picture.width, picture.height), [seed, part, parts] = process.argv.slice(2).map(Number), text = maze(seed);
 [-1, ...colors.map((k, n) => n).filter(n => colors[n])].forEach((n, i) => {
   if (i % parts !== part) return;

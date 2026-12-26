@@ -18,12 +18,14 @@ const changed = () => now.reduce((n, k, i) => n + (k !== ours[i]), 0);
 const number = x => (x < 0 ? "−" : "") + (Math.abs(x) >= 1 ? Math.abs(x).toLocaleString("en-US", { maximumFractionDigits: 1 }) : String(Number(Math.abs(x).toPrecision(3))));
 const role = n => { for (const [size, what] of ROLES) { if (n < size) return what; n -= size; } };
 
+// The untouched network, or one with squares out, doesn't mind if nearly equal questions share an answer, and is four times as fast that way.
+// With something drawn on it even the 12th digit matters.
 function start() {
   run++; frames = []; shown = null; verdict = ""; since = new Int32Array(text.length);
   if (worker) worker.terminate();
   worker = new Worker("worker.js");
   worker.onmessage = e => { if (e.data.id === run) frames.push(e.data); };
-  worker.postMessage({ id: run, weights: now.map(k => COLORS[k][0]), text, lanes: lanes(ours) });
+  worker.postMessage({ id: run, weights: now.map(k => COLORS[k][0]), text, lanes: lanes(ours), near: now.some((k, i) => k && !POSTED.ai[i]) ? 0 : 1e-12 });
   $("state").textContent = "Here it goes.";
   paintMaze();
 }

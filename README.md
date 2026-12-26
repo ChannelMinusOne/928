@@ -39,7 +39,7 @@ The squares go row by row, 29 in a row, table after table:
 
 For the first 944 rounds every cell finds out where it is, by asking the cell before it. Its place in the row is an angle, 1/31 of a circle per cell, which is why the mazes have to be 30 cells wide. Then the search starts at the exit and takes one step per round, in all directions. When it touches the start, the way back is marked cell by cell. On the page you see all of this as it happens.
 
-`net.js` works out equal questions only once, skips zeros and stops when a round changes nothing. None of that changes an answer of the untouched network: its numbers stay finite. Some of the broken ones run into infinity. Then numpy, which the authors use, makes "not a number" out of infinity times zero, and this code doesn't. That can change how a network fails, not whether it does.
+`net.js` works out equal questions only once, skips zeros and stops when a round changes nothing. As long as nothing is drawn on the picture, questions count as equal if they agree to 12 digits. None of that changes an answer of the untouched network: its numbers stay finite. Some of the broken ones run into infinity. Then numpy, which the authors use, makes "not a number" out of infinity times zero, and this code doesn't. That can change how a network fails, not whether it does.
 
 ## What it can and can't do without
 
@@ -86,16 +86,18 @@ So about half of the zeros have to stay zero.
 
 For a face, many squares have to be lit at once, and they have to be in the right places. The places can be chosen, because the network can be put in another order (see above). But squares that are harmless alone aren't always harmless together: the first eight faces we drew ([`drawings/`](drawings)) solved 0, 0, 0, 0, 0, 0, 6 and 14 of the same 16 mazes.
 
-So a program tried 368 more (`measure/together.c`, a copy of the arithmetic in C). First we were content with a face that solved 60 mazes out of 60, and gave the best-looking one 1,000 others: it solved 990. Then we made the test harder and lit the squares a quarter stronger than they are in the picture. Seven faces solved 250 of 250 like that. We picked one of them, and only then gave it, and the untouched network, 1,000 mazes that no face had ever seen (6001 to 7000):
+So a program tried 368 more (`measure/together.c`, a copy of the arithmetic in C). First we were content with a face that solved 60 mazes out of 60, and gave the best-looking one 1,000 others: it solved 990 (with the shortcuts described below). Then we made the test harder and lit the squares a quarter stronger than they are in the picture. Seven faces solved 250 of 250 like that. We picked one of them, and only then gave it, and the untouched network, 1,000 mazes that no face had ever seen (6001 to 7000):
 
 | picture | lit squares | mazes solved |
 |---|---|---|
 | `ai.png` | 136 | 1,000 of 1,000 |
-| `smiley.png` | 180 | 996 of 1,000 |
+| `smiley.png` | 180 | 998 of 1,000 |
+
+Our first count said 996. `net.js` was taking two shortcuts to be faster: cells whose questions were the same to 12 digits shared one answer, and whatever counted for less than e⁻⁶⁰ of the best score was left out. The untouched network never minds. With the face on it, each of these shortcuts costs mazes. A second count with a separate program in numpy didn't agree with the first, and that's how we noticed. The numbers in the table are without shortcuts, and so is the page once something is drawn on the picture. `node measure/drawing.js smiley.png 6001 7000 1e-12 60` still gives 996.
 
 `smiley.png` is `ai.png` in another order plus 44 lit squares. The other 12 squares of the face were lit already. To repeat it: Actions, `drawing`, or `node measure/drawing.js smiley.png 6001 7000`.
 
-On the same mazes a second, smaller face ([`drawings/solved-1000.png`](drawings/solved-1000.png)) solved all 1,000. We had settled on the other one before the test, so that one stays.
+On the same mazes a second, smaller face ([`drawings/solved-1000.png`](drawings/solved-1000.png)) solved all 1,000, even with the shortcuts. We had settled on the other one before the test, so that one stays.
 
 This is a drawing on a network, not a hidden message, and it is no use for anything. It only shows how much room there is between the weights of one that was written like a program.
 

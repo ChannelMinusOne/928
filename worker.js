@@ -3,7 +3,8 @@ importScripts("net.js");
 // Runs the network away from the page, so that the page never freezes. After every few loops it says which cells
 // know their place (1), were reached by the wave (2) and are marked as the way (3).
 // Which three of the twelve numbers say that depends on the order the network is in, so the page passes them along.
-onmessage = ({ data: { id, weights, text, lanes: [reached, far, place] } }) => {
+onmessage = ({ data: { id, weights, text, near, lanes: [reached, far, place] } }) => {
+  shortcuts(near, 746);
   const net = new Net(weights, text), n = net.n;
   let last = 0;
   const show = done => {

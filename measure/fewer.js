@@ -2,7 +2,8 @@
 // How many lit squares can go at the same time? Puts them out one after the other and keeps every one out that isn't missed.
 //   node measure/fewer.js SEED [MAZES]      SEED sets the order in which they are tried
 const { Worker, isMainThread, parentPort, workerData } = require("worker_threads"), os = require("os");
-const { Net, LOOPS } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze, dice } = require("./dice.js");
+const { Net, LOOPS, shortcuts } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze, dice } = require("./dice.js");
+shortcuts(1e-12, 746);
 
 if (!isMainThread) parentPort.on("message", ({ colors, n }) => {
   const text = maze(n), net = new Net(colors.map(k => COLORS[k][0]), text);
