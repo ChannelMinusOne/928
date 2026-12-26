@@ -140,6 +140,8 @@ int main(int count, char **a) {
   mazes = malloc(many * sizeof *mazes);
   for (int m = 0; m < many; m++) { if (!fgets(mazes[m], N, f)) return 1; mazes[m][strcspn(mazes[m], "\n")] = 0; for (char *c = mazes[m]; *c; c++) if (*c == '/') *c = '\n'; }
   n = strlen(mazes[0]);
+  // STRESS=1.25 lights the squares a quarter stronger than the picture does. A drawing that survives that has room to spare.
+  if (getenv("STRESS")) pale *= atof(getenv("STRESS"));
   double t = omp_get_wtime();
   limit = t + atof(a[3]);
   printf("untouched: %d of %d, %.2f s\n", solves(base, 0, use, 0), use, omp_get_wtime() - t);
@@ -155,7 +157,8 @@ int main(int count, char **a) {
       for (int i = 0, x; i < size; i++) if (fscanf(g, "%d", &x) == 1) now[x] = pale;
       if (k++ % parts != part || omp_get_wtime() > limit) continue;
       const int good = solves(now, 0, use, 1);
-      if (good == use) printf("drawing %s %d of %d\n", name, use + solves(now, use, many - use, 0), many);
+      // With 60 mazes count them all, with more stop at the first one it gets wrong.
+      if (good == use) { const more = solves(now, use, many - use, many > 60); printf(more == many - use || many <= 60 ? "drawing %s %d of %d\n" : "drawing %s failed after %d of %d\n", name, use + more, many); }
       else printf("broken %s\n", name);
       fflush(stdout);
     }

@@ -8,6 +8,9 @@ on:
       parts: { default: "6" }
       seconds: { default: "420" }
       mazes: { default: "8" }
+      from: { default: "2201" }
+      count: { default: "60" }
+      stress: { default: "1" }
 permissions:
   contents: read
 jobs:
@@ -20,6 +23,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
-          node measure/together.js 2201 60 456 > input.txt
+          node measure/together.js ${{ inputs.from }} ${{ inputs.count }} 456 > input.txt
           gcc -O3 -march=native -ffast-math -fopenmp measure/together.c -o together -lm
-          ./together input.txt 1 ${{ inputs.seconds }} ${{ inputs.mazes }} ${{ inputs.file }} ${{ matrix.machine }} ${{ inputs.parts }}
+          STRESS=${{ inputs.stress }} ./together input.txt 1 ${{ inputs.seconds }} ${{ inputs.mazes }} ${{ inputs.file }} ${{ matrix.machine }} ${{ inputs.parts }}
