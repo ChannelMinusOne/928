@@ -36,10 +36,14 @@
 </div>
 <section id="more">
 <h2>How a picture can do that</h2>
-<p>A network like this is a list of numbers and a recipe for multiplying them. The recipe is the same for every transformer. The numbers make the difference, and here there are few enough to paint: 43 different ones, so 43 colors. Yellow to red are above zero, turquoise to violet below.</p>
+<p>A network like this is a list of numbers and a recipe for multiplying them. The recipe is much the same for every transformer. The numbers make the difference, and here there are few enough to paint: 43 different ones, so 43 colors. Yellow to red are above zero, turquoise to violet below.</p>
 <p>This page has the recipe and the color table. It doesn't have the weights. It reads them from the picture above each time you open it.</p>
 <h2>What it does all that time</h2>
 <p>It runs the same few steps up to 1,415 times. For the first 944 rounds nothing seems to happen: every cell of the maze finds out where it is, by asking the cell before it. Then the search starts at the exit and takes one step per round, down every corridor at once. When it touches the start, the way back lights up.</p>
+<h2>What it can't do without</h2>
+<p>We put out each of the 136 lit squares, one at a time, and gave the network 50 mazes. 14 make no difference. 7 more cost it the start, the exit or the line breaks, but not the way. 2 cost it a maze now and then. With any one of the other 113 gone, it never found the way again. Most trained networks would hardly notice one missing number. This one was written like a program, and nearly every number has a job.</p>
+<p><img src="136-times.png" width="2160" height="2700" loading="lazy" alt="136 small pictures of the same maze, sorted by how it went: right in 23, every corridor marked in 9, walls written over in 12, lost in 15, searched but never marked in 44, dark in 33."></p>
+<p class="small">One maze, 136 times. Yellow is what it marked, blue is where it searched, red is where it wrote over the maze.</p>
 <h2>Who made it</h2>
 <p>Nobody trained it. Claude Opus 5.5 wrote the weights for <a href="https://arxiv.org/abs/2612.41432">LoopedWSP</a>, a paper by Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker, Salman Khan and Fahad Shahbaz Khan. They allowed 1,000 weights, and it needed 928. It solved all 1,000 mazes of their test. The picture, the mazes and this page are ours.</p>
 <p>People have put networks into pictures before, one of them into a single pixel: <a href="https://github.com/dvelton/ai-pixel">ai-pixel</a>, <a href="https://github.com/255jli/TensorRGBA">TensorRGBA</a>, <a href="https://huggingface.co/bench-labs/pixelmodel-v1">PixelModel</a>, <a href="https://github.com/AyazAI/selfie-aware">Selfie-aware</a>.</p>

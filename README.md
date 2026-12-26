@@ -41,6 +41,29 @@ For the first 944 rounds every cell finds out where it is, by asking the cell be
 
 `net.js` works out equal questions only once and stops when a round changes nothing. Neither changes an answer.
 
+## What it can and can't do without
+
+The untouched picture solved 1,000 of 1,000 mazes from the page's own maker, each by a shortest way.
+
+Then we put out each of the 136 lit squares, one at a time, and gave the network the same 50 mazes every time:
+
+| squares | what happens without one of them |
+|---|---|
+| 14 | nothing, all 50 answers are right |
+| 7 | the way is right in all 50, but the start, the exit or a line break gets written over |
+| 2 | right in 42 and 48 of 50 |
+| 113 | it never finds the way, 0 of 50 |
+
+How they fail differs. Some networks search the maze and mark nothing, some never start, some mark every corridor, some write over the walls, and without square 89 it jumps over them. All counts are in [`measure/squares.csv`](measure/squares.csv): *right*, *smudged* (the way is right, another sign isn't), *unclean* (it gets through, with marks that don't belong), *lost* (the marks don't lead to the exit), *nothing* (no marks), *scribble* (it wrote over the maze). The answers count as right only if the marks are exactly one shortest way.
+
+![The same maze 136 times, sorted by how it went](136-times.png)
+
+One maze, 136 times, each time with a different lit square out. Yellow is what the network marked, blue is where it searched, red is where it wrote over the maze.
+
+Most trained networks would hardly notice one missing number. This one was written like a program, and nearly every number has a job.
+
+To repeat it: Actions, `squares` (everything) or `broken` (one maze, round by round), or `node measure/squares.js 0 1 50`.
+
 ## Files
 
 - `ai.png`: the network
@@ -49,6 +72,7 @@ For the first 944 rounds every cell finds out where it is, by asking the cell be
 - `maze.js`: makes the mazes and judges the answers
 - `page.js`, `index.html`, `style.css`: the page
 - `measure/`: puts out every square, one at a time
+- `136-times.png`: what came out for one maze
 
 ## Networks in pictures before this one
 

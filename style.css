@@ -27,6 +27,7 @@ button.on { background: var(--light); color: #16130a; border-color: var(--light)
 #paint button { width: 30px; height: 30px; padding: 0; border-radius: 6px; border: 2px solid transparent; }
 #paint button.on { border-color: #fff; }
 #more { max-width: 660px; }
+#more img { display: block; width: 100%; height: auto; border-radius: 10px; }
 body.over { outline: 3px dashed var(--light); outline-offset: -8px; }
 @media (min-width: 900px) {
   main { padding-top: 22px; }
