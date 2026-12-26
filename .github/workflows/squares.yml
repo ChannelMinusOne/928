@@ -1,0 +1,34 @@
+# Puts out every lit square, one at a time, 50 mazes each. And the untouched picture on 1,000 mazes.
+name: squares
+on:
+  workflow_dispatch:
+    inputs:
+      mazes: { default: "50" }
+permissions:
+  contents: read
+jobs:
+  one-out:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { machine: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for c in 0 1 2 3; do node measure/squares.js $((${{ matrix.machine }} * 4 + c)) 32 ${{ inputs.mazes }} > part-$c.csv & done; wait
+          cat part-*.csv | tee squares-${{ matrix.machine }}.csv
+      - uses: actions/upload-artifact@v7
+        with: { name: "squares-${{ matrix.machine }}", path: "squares-*.csv" }
+  whole:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      matrix: { start: [1, 501] }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for c in 0 1 2 3; do node measure/squares.js whole $((${{ matrix.start }} + c * 125)) $((${{ matrix.start }} + c * 125 + 124)) > part-$c.txt & done; wait
+          cat part-*.txt | tee whole-${{ matrix.start }}.txt
+      - uses: actions/upload-artifact@v7
+        with: { name: "whole-${{ matrix.start }}", path: "whole-*.txt" }
