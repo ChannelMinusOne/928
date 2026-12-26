@@ -12,11 +12,11 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { machine: [0, 1, 2, 3, 4, 5, 6, 7] }
+      matrix: { machine: [0, 1, 2, 3] }
     steps:
       - uses: actions/checkout@v7
       - run: |
-          for c in 0 1 2 3; do node measure/squares.js $((${{ matrix.machine }} * 4 + c)) 32 ${{ inputs.mazes }} > part-$c.csv & done; wait
+          for c in 0 1 2 3; do node measure/squares.js $((${{ matrix.machine }} * 4 + c)) 16 ${{ inputs.mazes }} > part-$c.csv & done; wait
           cat part-*.csv | tee squares-${{ matrix.machine }}.csv
       - uses: actions/upload-artifact@v7
         with: { name: "squares-${{ matrix.machine }}", path: "squares-*.csv" }
