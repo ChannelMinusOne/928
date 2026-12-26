@@ -95,6 +95,8 @@ So a program tried 368 more (`measure/together.c`, a copy of the arithmetic in C
 
 Our first count said 996. `net.js` was taking two shortcuts to be faster: cells whose questions were the same to 12 digits shared one answer, and whatever counted for less than e⁻⁶⁰ of the best score was left out. The untouched network never minds. With the face on it, each of these shortcuts costs mazes. A second count with a separate program in numpy didn't agree with the first, and that's how we noticed. The numbers in the table are without shortcuts, and so is the page once something is drawn on the picture. `node measure/drawing.js smiley.png 6001 7000 1e-12 60` still gives 996.
 
+The two mazes it doesn't solve are 6942 and 6995. The numpy program got 6995 right: a few mazes hang on the last digit of a 64-bit number.
+
 `smiley.png` is `ai.png` in another order plus 44 lit squares. The other 12 squares of the face were lit already. To repeat it: Actions, `drawing`, or `node measure/drawing.js smiley.png 6001 7000`.
 
 On the same mazes a second, smaller face ([`drawings/solved-1000.png`](drawings/solved-1000.png)) solved all 1,000, even with the shortcuts. We had settled on the other one before the test, so that one stays.
