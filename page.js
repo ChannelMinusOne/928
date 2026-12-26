@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id), COUNT = WIDE * HIGH;
 const ROLES = [[84, "what each sign of the maze means"], [36, "whether a cell is the first, an odd or an even one"], [96, "what a cell asks the others"], [96, "what a cell can be found by"], [144, "what a cell tells the others"], [144, "where a cell keeps what it was told"], [108, "what a neuron listens to"], [9, "when a neuron fires"], [108, "what a neuron changes"], [12, "what every cell gets each round"], [84, "what gets written in the end"], [7, "what gets written in the end"]];
 let ours, now, text, run = 0, worker, frames = [], shown, since, brush = -1, pen = -1, ready = false;
 
+const HINT = "Tap a lit square to put it out. Tap it again to light it.";
 const changed = () => now.reduce((n, k, i) => n + (k !== ours[i]), 0);
 const number = x => (x < 0 ? "−" : "") + (Math.abs(x) >= 1 ? Math.abs(x).toLocaleString("en-US", { maximumFractionDigits: 1 }) : String(Number(Math.abs(x).toPrecision(3))));
 const role = n => { for (const [size, what] of ROLES) { if (n < size) return what; n -= size; } };
@@ -106,6 +107,7 @@ async function bring(blob) {
   now = colors;
   const k = changed();
   $("note").textContent = k ? `That's an AI. ${k} square${k > 1 ? "s are" : " is"} different from ours.` : "That's the one. All 928 weights came through.";
+  $("square").textContent = HINT;
   paintAI(); start();
   scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -148,7 +150,7 @@ $("brush").addEventListener("click", () => {
     chip.addEventListener("click", () => pick(k));
     box.append(chip);
   });
-  if (box.hidden) $("square").textContent = "Tap a lit square to put it out. Tap it again to light it."; else pick(brush);
+  if (box.hidden) $("square").textContent = HINT; else pick(brush);
 });
 function pick(k) {
   brush = k;
