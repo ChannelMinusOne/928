@@ -1,0 +1,24 @@
+# Which dark squares can be lit at the same time?
+name: together
+on:
+  workflow_dispatch:
+    inputs:
+      seeds: { default: "[1, 2, 3, 4, 5]" }
+      seconds: { default: "480" }
+      mazes: { default: "8" }
+      last: { default: "456" }
+permissions:
+  contents: read
+jobs:
+  together:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { seed: "${{ fromJSON(inputs.seeds) }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          node measure/together.js 2201 60 ${{ inputs.last }} > input.txt
+          gcc -O3 -march=native -ffast-math -fopenmp measure/together.c -o together -lm
+          ./together input.txt ${{ matrix.seed }} ${{ inputs.seconds }} ${{ inputs.mazes }}
