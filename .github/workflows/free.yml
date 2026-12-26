@@ -1,0 +1,21 @@
+# Which dark squares can be lit without the network noticing?
+name: free
+on:
+  workflow_dispatch:
+    inputs:
+      color: { default: "1" }
+      mazes: { default: "5" }
+permissions:
+  contents: read
+jobs:
+  free:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { machine: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for c in 0 1 2 3; do node measure/free.js $((${{ matrix.machine }} * 4 + c)) 24 ${{ inputs.color }} ${{ inputs.mazes }} > part-$c.csv & done; wait
+          cat part-*.csv
