@@ -22,8 +22,8 @@ else (async () => {
     const c = colors.slice(); c[n] = 0;
     if (await good(c, 1, many)) { colors[n] = 0; console.log("out:", n + 1, "left:", colors.filter(k => k).length); }
   }
-  const left = colors.filter(k => k).length, sure = await good(colors, 1001, 200);
-  console.log(`fewer,${seed},${left},${sure ? "solves 200 of 200 new mazes" : "fails on a new maze"}`);
+  const left = colors.filter(k => k).length, holds = await good(colors, 1001, 200);
+  console.log(`fewer,${seed},${left},${holds ? "solves 200 of 200 new mazes" : "fails on a new maze"}`);
   console.log(JSON.stringify(colors.map((k, n) => k ? n + 1 : 0).filter(n => n)));
   process.exit();
 })();
