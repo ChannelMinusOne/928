@@ -2,13 +2,9 @@
 // Puts out every lit square of the picture, one at a time, and lets the network try the same mazes each time.
 //   node measure/squares.js PART PARTS MAZES     one line per square: square, value, solved, how the others failed
 //   node measure/squares.js whole FROM TO        the untouched picture on the mazes FROM to TO
-const { Net, LOOPS } = require("../net.js"), { read, COLORS } = require("../read.js"), { newMaze, judge } = require("../maze.js"), png = require("./png.js");
+const { Net, LOOPS } = require("../net.js"), { read, COLORS } = require("../read.js"), { judge } = require("../maze.js"), png = require("./png.js"), { maze } = require("./dice.js");
 const picture = png(__dirname + "/../ai.png"), colors = read(picture.pixels, picture.width, picture.height);
 if (!colors || colors.length !== 928) throw Error("the picture could not be read");
-
-// Everybody gets the same maze number 7.
-const dice = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const maze = n => newMaze(dice(n));
 
 function attempt(colors, text) {
   const net = new Net(colors.map(k => COLORS[k][0]), text);

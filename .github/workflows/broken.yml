@@ -1,0 +1,21 @@
+# One maze, 137 runs, round by round: the untouched picture and every lit square put out once.
+name: broken
+on:
+  workflow_dispatch:
+    inputs:
+      maze: { default: "268" }
+permissions:
+  contents: read
+jobs:
+  broken:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      matrix: { machine: [0, 1] }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for c in 0 1 2 3; do node measure/broken.js ${{ inputs.maze }} $((${{ matrix.machine }} * 4 + c)) 8 | gzip > broken-$((${{ matrix.machine }} * 4 + c)).jsonl.gz & done; wait
+          ls -l broken-*
+      - uses: actions/upload-artifact@v7
+        with: { name: "broken-${{ matrix.machine }}", path: "broken-*.gz" }

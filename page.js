@@ -49,7 +49,7 @@ function paintMaze() {
     const x = (i % (COLS + 1) + 1) * size, y = (Math.floor(i / (COLS + 1)) + 1) * size, state = shown ? shown.cells[i] : 0, out = shown ? shown.out[i] : text[i];
     let color = text[i] === "#" ? state || i % (COLS + 1) === COLS - 1 || i > text.length - COLS - 1 ? "#3b3b47" : "#25252d" : state ? "#101014" : "#17171c";
     if (state === 2 && text[i] !== "#") { const old = Math.min(1, (shown.loop - since[i]) / 60); color = `rgb(${Math.round(90 - 74 * old)},${Math.round(200 - 130 * old)},${Math.round(255 - 85 * old)})`; }
-    if (out === "o" && text[i] === " ") color = "#ffc231";
+    if (out === "o" && text[i] === " " || state === 3 && (text[i] === "S" || text[i] === "G")) color = "#ffc231";
     else if (out !== text[i]) color = "#ed264b";
     c.fillStyle = color; c.fillRect(x, y, size, size);
     if (text[i] === "S" || text[i] === "G") { c.fillStyle = text[i] === "S" ? "#ffffff" : "#ed264b"; c.beginPath(); c.arc(x + size / 2, y + size / 2, size * .42, 0, 7); c.fill(); }
