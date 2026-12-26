@@ -6,6 +6,13 @@ const ROLES = [[84, "what each sign of the maze means"], [36, "whether a cell is
 const POSTED = { ai: null, smiley: null };
 let verdict = "", name = "ai", ours, now, text, run = 0, worker, frames = [], shown, since, brush = -1, pen = -1, ready = false;
 
+// The exit starts with 1 where a cell notes that it was reached, and with -5000 where it notes how far away it is.
+// The first cell starts with -1 where it notes its place.
+function lanes(colors) {
+  const w = colors.map(k => COLORS[k][0]), exit = w.slice(12, 24), first = w.slice(84, 96);
+  return [exit.indexOf(1), exit.indexOf(Math.min(...exit)), first.indexOf(-1)];
+}
+
 const HINT = "Tap a lit square to put it out. Tap it again to light it.";
 const changed = () => now.reduce((n, k, i) => n + (k !== ours[i]), 0);
 const number = x => (x < 0 ? "−" : "") + (Math.abs(x) >= 1 ? Math.abs(x).toLocaleString("en-US", { maximumFractionDigits: 1 }) : String(Number(Math.abs(x).toPrecision(3))));
@@ -16,7 +23,7 @@ function start() {
   if (worker) worker.terminate();
   worker = new Worker("worker.js");
   worker.onmessage = e => { if (e.data.id === run) frames.push(e.data); };
-  worker.postMessage({ id: run, weights: now.map(k => COLORS[k][0]), text });
+  worker.postMessage({ id: run, weights: now.map(k => COLORS[k][0]), text, lanes: lanes(ours) });
   $("state").textContent = "Here it goes.";
   paintMaze();
 }

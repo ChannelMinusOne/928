@@ -3,8 +3,8 @@ name: drawing
 on:
   workflow_dispatch:
     inputs:
-      pictures: { default: "ai.png drawings/smiley.png" }
-      from: { default: "3001" }
+      pictures: { default: "ai.png smiley.png" }
+      from: { default: "6001" }
       each: { default: "50" }
       machines: { default: "[0, 1, 2, 3, 4]" }
 permissions:
