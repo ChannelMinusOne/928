@@ -2,7 +2,8 @@
 // as long as the network still solves every maze. A group that breaks it is cut in half until the culprit is found.
 // Same arithmetic as net.js, in C because this takes thousands of runs.
 //   gcc -O3 -march=native -ffast-math -fopenmp measure/together.c -o together -lm
-//   ./together input.txt SEED SECONDS MAZES      (input.txt comes from measure/together.js)
+//   ./together input.txt SEED SECONDS MAZES                            (input.txt comes from measure/together.js)
+//   ./together input.txt SEED SECONDS MAZES drawings.txt PART PARTS    tries whole drawings instead
 #include <math.h>
 #include <omp.h>
 #include <stdio.h>
@@ -135,7 +136,7 @@ int main(int count, char **a) {
   for (int i = 0; i < 928; i++) if (fscanf(f, "%lf", base + i) != 1) return 1;
   if (fscanf(f, "%lf %d %d", &pale, &first, &total) != 3) return 1;
   for (int i = 0; i < total; i++) if (fscanf(f, "%d", free_ones + i) != 1) return 1;
-  if (fscanf(f, "%d\n", &many) != 1) return 1;
+  if (fscanf(f, "%d", &many) != 1 || fgetc(f) != 10) return 1;
   mazes = malloc(many * sizeof *mazes);
   for (int m = 0; m < many; m++) { if (!fgets(mazes[m], N, f)) return 1; mazes[m][strcspn(mazes[m], "\n")] = 0; for (char *c = mazes[m]; *c; c++) if (*c == '/') *c = '\n'; }
   n = strlen(mazes[0]);
@@ -144,6 +145,22 @@ int main(int count, char **a) {
   printf("untouched: %d of %d, %.2f s\n", solves(base, 0, use, 0), use, omp_get_wtime() - t);
   for (int i = total - 1; i > first; i--) { seed = seed * 1103515245u + 12345u; const int j = first + (seed >> 8) % (i - first + 1), x = free_ones[i]; free_ones[i] = free_ones[j]; free_ones[j] = x; }
   memcpy(now, base, sizeof base);
+  if (count > 5) {
+    // Whole drawings instead: every line of the file is a name, a count and the squares that get lit.
+    FILE *g = fopen(a[5], "r");
+    char name[64];
+    int size, k = 0, part = atoi(a[6]), parts = atoi(a[7]);
+    while (fscanf(g, "%63s %d", name, &size) == 2) {
+      memcpy(now, base, sizeof base);
+      for (int i = 0, x; i < size; i++) if (fscanf(g, "%d", &x) == 1) now[x] = pale;
+      if (k++ % parts != part || omp_get_wtime() > limit) continue;
+      const int good = solves(now, 0, use, 1);
+      if (good == use) printf("drawing %s %d of %d\n", name, use + solves(now, use, many - use, 0), many);
+      else printf("broken %s\n", name);
+      fflush(stdout);
+    }
+    return 0;
+  }
   add(free_ones, first);
   for (int i = first; i < total; i += 10) add(free_ones + i, total - i < 10 ? total - i : 10);
   printf("together,%s,%d lit,%d tests,%.0f s\n", a[2], lit, tests, omp_get_wtime() - t);

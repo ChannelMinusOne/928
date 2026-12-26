@@ -1,0 +1,25 @@
+# Tries many drawings on a few mazes and the good ones on more.
+name: drawings
+on:
+  workflow_dispatch:
+    inputs:
+      file: { default: "measure/drawings.txt" }
+      machines: { default: "[0, 1, 2, 3, 4, 5]" }
+      parts: { default: "6" }
+      seconds: { default: "420" }
+      mazes: { default: "8" }
+permissions:
+  contents: read
+jobs:
+  drawings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { machine: "${{ fromJSON(inputs.machines) }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          node measure/together.js 2201 60 456 > input.txt
+          gcc -O3 -march=native -ffast-math -fopenmp measure/together.c -o together -lm
+          ./together input.txt 1 ${{ inputs.seconds }} ${{ inputs.mazes }} ${{ inputs.file }} ${{ matrix.machine }} ${{ inputs.parts }}
