@@ -1,0 +1,15 @@
+# How many squares can be out at the same time?
+name: fewer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  fewer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { seed: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v7
+      - run: node measure/fewer.js ${{ matrix.seed }}
