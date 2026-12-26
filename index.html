@@ -44,6 +44,9 @@
 <p>We put out each of the 136 lit squares, one at a time, and gave the network 50 mazes. 14 make no difference. 7 more cost it the start, the exit or the line breaks, but not the way. 2 cost it a maze now and then. With any one of the other 113 gone, it never found the way again. Most trained networks would hardly notice one missing number. This one was written like a program, and nearly every number has a job.</p>
 <p><img src="136-times.png" width="2160" height="2700" loading="lazy" alt="136 small pictures of the same maze, sorted by how it went: right in 23, every corridor marked in 9, walls written over in 12, lost in 15, searched but never marked in 44, dark in 33."></p>
 <p class="small">One maze, 136 times. Yellow is what it marked, blue is where it searched, red is where it wrote over the maze.</p>
+<h2>Can you draw on it?</h2>
+<p>Dark means zero, and 792 squares are dark. We lit each of them on its own, in the palest color, and gave the network five mazes. About half of the zeros have to stay zero: with any one of 387 lit, it failed the very first maze. 380 didn't matter.</p>
+<p>So we drew <a href="#smiley">a smiley</a> on the ones that don't matter. The first eight broke it, because what's harmless alone adds up. This one solved 996 of 1,000 mazes, and without it the network solves all of them. To try your own, press <em>Paint with a color</em>: the dots are the squares it can spare, one at a time.</p>
 <h2>Who made it</h2>
 <p>Nobody trained it. Claude Opus 5.5 wrote the weights for <a href="https://arxiv.org/abs/2612.41432">LoopedWSP</a>, a paper by Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker, Salman Khan and Fahad Shahbaz Khan. They allowed 1,000 weights, and it needed 928. It solved all 1,000 mazes of their test. The picture, the mazes and this page are ours.</p>
 <p>People have put networks into pictures before, one of them into a single pixel: <a href="https://github.com/dvelton/ai-pixel">ai-pixel</a>, <a href="https://github.com/255jli/TensorRGBA">TensorRGBA</a>, <a href="https://huggingface.co/bench-labs/pixelmodel-v1">PixelModel</a>, <a href="https://github.com/AyazAI/selfie-aware">Selfie-aware</a>.</p>
@@ -51,6 +54,7 @@
 </section>
 </main>
 <script src="read.js"></script>
+<script src="room.js"></script>
 <script src="maze.js"></script>
 <script src="page.js"></script>
 </body>

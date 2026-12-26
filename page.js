@@ -2,7 +2,9 @@
 const $ = id => document.getElementById(id), COUNT = WIDE * HIGH;
 // Which square belongs to which table of the network, and what that table is for.
 const ROLES = [[84, "what each sign of the maze means"], [36, "whether a cell is the first, an odd or an even one"], [96, "what a cell asks the others"], [96, "what a cell can be found by"], [144, "what a cell tells the others"], [144, "where a cell keeps what it was told"], [108, "what a neuron listens to"], [9, "when a neuron fires"], [108, "what a neuron changes"], [12, "what every cell gets each round"], [84, "what gets written in the end"], [7, "what gets written in the end"]];
-let verdict = "", ours, now, text, run = 0, worker, frames = [], shown, since, brush = -1, pen = -1, ready = false;
+// The pictures we posted: the network as it is, and the one we drew on. `ours` is the one on screen as we made it, `now` with your changes.
+const POSTED = { ai: null, smiley: null };
+let verdict = "", name = "ai", ours, now, text, run = 0, worker, frames = [], shown, since, brush = -1, pen = -1, ready = false;
 
 const HINT = "Tap a lit square to put it out. Tap it again to light it.";
 const changed = () => now.reduce((n, k, i) => n + (k !== ours[i]), 0);
@@ -62,13 +64,19 @@ function paintMaze() {
 function paintAI() {
   const v = $("ai"), dots = Math.min(devicePixelRatio || 1, 2);
   draw(v, now, Math.round(Math.min(720, v.parentNode.clientWidth) * dots));
+  const s = v.width / FULL[0], c = v.getContext("2d");
+  if (brush >= 0) {
+    // Small dots on the zeros that can be lit, one at a time, without the network noticing.
+    c.fillStyle = "#6c6c7a";
+    for (let n = 0; n < COUNT; n++) if (!now[n] && room(n)) { c.beginPath(); c.arc((EDGE + (n % WIDE + .5) * SIZE) * s, (EDGE + (Math.floor(n / WIDE) + .5) * SIZE) * s, 4.5 * s, 0, 7); c.fill(); }
+  }
   if (pen >= 0) {
-    const s = v.width / FULL[0], c = v.getContext("2d");
     c.strokeStyle = "#fff"; c.lineWidth = 3 * s; c.beginPath(); (c.roundRect || c.rect).call(c, (EDGE + pen % WIDE * SIZE) * s, (EDGE + Math.floor(pen / WIDE) * SIZE) * s, SIZE * s, SIZE * s, 9 * s); c.stroke();
   }
   $("back").hidden = $("link").hidden = $("post").hidden = !changed();
 }
 
+const room = n => parseInt(ROOM[name][n >> 2], 16) >> 3 - n % 4 & 1;
 const about = n => { $("square").textContent = `Row ${Math.floor(n / WIDE) + 1}, square ${n % WIDE + 1}: ${number(COLORS[now[n]][0])}. It has to do with ${role(n)}.`; };
 
 function touch(n) {
@@ -105,7 +113,10 @@ async function bring(blob) {
   if (!ready || !blob) return;
   const colors = await look(blob);
   if (!colors) { $("note").textContent = "That picture isn't an AI. Try the one we posted."; return; }
-  now = colors;
+  // Which of ours does it look like most?
+  const apart = a => a ? a.reduce((n, k, i) => n + (k !== colors[i]), 0) : COUNT;
+  name = Object.keys(POSTED).reduce((a, b) => apart(POSTED[b]) < apart(POSTED[a]) ? b : a);
+  ours = POSTED[name]; now = colors;
   const k = changed();
   $("note").textContent = k ? `That's an AI. ${k} square${k > 1 ? "s are" : " is"} different from ours.` : "That's the one. All 928 weights came through.";
   $("square").textContent = HINT;
@@ -122,29 +133,61 @@ function unpack(s) {
   for (const code of s.match(/.{4}/g)) { const v = from.get(parseInt(code, 16)); if (v !== undefined) now[Math.floor(v / 43)] = v % 43; }
 }
 
+const link = () => (name === "ai" ? "" : name + (changed() ? "-" : "")) + pack();
 function arrive() {
-  now = ours.slice();
-  unpack(location.hash.slice(1));
+  const [, drawn, codes] = /^(smiley)?-?(.*)$/.exec(location.hash.slice(1));
+  name = drawn && POSTED[drawn] ? drawn : "ai";
+  ours = POSTED[name]; now = ours.slice();
+  unpack(codes);
+  if (name === "smiley" && !changed()) $("note").textContent = "The face is ours. It took 44 numbers that should be zero.";
   if (changed()) $("note").textContent = `This one came by link. ${changed()} square${changed() > 1 ? "s are" : " is"} different from ours.`;
   paintAI(); start();
 }
 
-let kind = "";
-$("ai").addEventListener("pointerdown", e => { kind = e.pointerType; });
-$("ai").addEventListener("click", e => { const n = kind === "touch" && brush < 0 ? nearest(e) : where(e); if (n >= 0) { pen = -1; touch(n); } });
-$("ai").addEventListener("pointermove", e => { const n = where(e); if (ready && e.pointerType === "mouse" && n >= 0 && now[n]) about(n); });
+// Painting: press and draw. Starting on a square that has the color already takes it away again.
+let kind = "", stroke = null;
+function paint(e) {
+  const x = (e.offsetX / $("ai").clientWidth * FULL[0] - EDGE) / SIZE, y = (e.offsetY / $("ai").clientHeight * FULL[1] - EDGE) / SIZE, many = Math.ceil(2 * Math.hypot(x - stroke.x, y - stroke.y)) || 1;
+  let fresh = 0;
+  for (let k = 1; k <= many; k++) {
+    const a = Math.floor(stroke.x + (x - stroke.x) * k / many), b = Math.floor(stroke.y + (y - stroke.y) * k / many), n = b * WIDE + a;
+    if (a < 0 || a >= WIDE || b < 0 || b >= HIGH || now[n] === stroke.color) continue;
+    now[n] = stroke.color; fresh++;
+  }
+  stroke.x = x; stroke.y = y; stroke.count += fresh;
+  if (fresh) paintAI();
+}
+$("ai").addEventListener("pointerdown", e => {
+  kind = e.pointerType;
+  if (brush < 0 || !ready || e.button) return;
+  const n = where(e), x = (e.offsetX / $("ai").clientWidth * FULL[0] - EDGE) / SIZE, y = (e.offsetY / $("ai").clientHeight * FULL[1] - EDGE) / SIZE;
+  pen = -1; stroke = { x, y, count: 0, color: n >= 0 && now[n] === brush ? 0 : brush };
+  $("ai").setPointerCapture(e.pointerId);
+  paint(e);
+});
+$("ai").addEventListener("pointermove", e => { if (stroke) { paint(e); return; } const n = where(e); if (ready && e.pointerType === "mouse" && n >= 0 && now[n]) about(n); });
+for (const end of ["pointerup", "pointercancel"]) $("ai").addEventListener(end, () => {
+  if (!stroke) return;
+  const { count } = stroke, k = changed();
+  stroke = null;
+  if (!count) return;
+  $("square").textContent = `${k} square${k === 1 ? "" : "s"} changed. Let's see if it still finds the way.`; $("note").textContent = "";
+  start();
+});
+$("ai").addEventListener("click", e => { if (brush >= 0) return; const n = kind === "touch" ? nearest(e) : where(e); if (n >= 0) { pen = -1; touch(n); } });
 $("ai").addEventListener("keydown", e => {
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -WIDE, ArrowDown: WIDE }[e.key];
   if (step) { pen = pen < 0 ? 0 : Math.max(0, Math.min(COUNT - 1, pen + step)); about(pen); paintAI(); e.preventDefault(); }
   else if ((e.key === "Enter" || e.key === " ") && pen >= 0) { touch(pen); e.preventDefault(); }
 });
 $("another").addEventListener("click", () => { if (ready) { text = newMaze(); start(); } });
-$("back").addEventListener("click", () => { now = ours.slice(); history.replaceState(null, "", location.pathname); $("note").textContent = ""; $("square").textContent = "All 928 are as they were."; paintAI(); start(); });
+$("back").addEventListener("click", () => { now = ours.slice(); history.replaceState(null, "", location.pathname + (link() && "#" + link())); $("note").textContent = ""; $("square").textContent = "All 928 are as they were."; paintAI(); start(); });
 $("brush").addEventListener("click", () => {
   const box = $("paint");
   box.hidden = !box.hidden;
   $("brush").classList.toggle("on", !box.hidden);
-  brush = box.hidden ? -1 : 6;
+  brush = box.hidden ? -1 : 1;
+  $("ai").style.touchAction = box.hidden ? "" : "none";
   if (!box.childNodes.length) COLORS.forEach(([x, r, g, b], k) => {
     const chip = document.createElement("button");
     chip.type = "button"; chip.title = number(x); chip.setAttribute("aria-label", number(x)); chip.style.background = `rgb(${r},${g},${b})`;
@@ -152,38 +195,39 @@ $("brush").addEventListener("click", () => {
     box.append(chip);
   });
   if (box.hidden) $("square").textContent = HINT; else pick(brush);
+  paintAI();
 });
 function pick(k) {
   brush = k;
   [...$("paint").children].forEach((c, i) => c.classList.toggle("on", i === k));
-  $("square").textContent = `This color stands for ${number(COLORS[k][0])}. Tap a square to paint it.`;
+  $("square").textContent = k === 1 ? "Draw something on it. The dots are zeros that can be lit in this color, one at a time, without it noticing." : `This color stands for ${number(COLORS[k][0])}. Paint with it, or tap a painted square to clear it.`;
 }
 $("save").addEventListener("click", () => {
   const v = document.createElement("canvas");
   draw(v, now, FULL[0]);
-  v.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = changed() ? "ai-changed.png" : "ai.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); });
+  v.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name + (changed() ? "-changed.png" : ".png"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); });
 });
 $("link").addEventListener("click", async () => {
-  history.replaceState(null, "", "#" + pack());
+  history.replaceState(null, "", "#" + link());
   try { await navigator.clipboard.writeText(location.href); $("note").textContent = "The link is on your clipboard. Whoever opens it gets this AI, with your changes."; }
   catch { $("note").textContent = "The link is in the address bar now."; }
 });
 $("post").addEventListener("click", () => {
-  const k = changed(), out = now.every((c, i) => c === ours[i] || !c), many = k > 1 ? `${k} squares` : "one square";
-  history.replaceState(null, "", "#" + pack());
-  window.open("https://x.com/intent/post?" + new URLSearchParams({ text: `I ${out ? "put out" : "changed"} ${many} of this AI${verdict ? ", " + verdict : ""}.`, url: location.href }), "_blank", "noopener");
+  const k = changed(), out = now.every((c, i) => c === ours[i] || !c), drew = now.every((c, i) => c === ours[i] || !ours[i]), many = k > 1 ? `${k} squares` : "one square";
+  history.replaceState(null, "", "#" + link());
+  window.open("https://x.com/intent/post?" + new URLSearchParams({ text: drew && k > 1 ? `I drew on an AI's brain${verdict ? ", " + verdict : ""}.` : `I ${out ? "put out" : "changed"} ${many} of this AI${verdict ? ", " + verdict : ""}.`, url: location.href }), "_blank", "noopener");
 });
 $("file").addEventListener("change", e => { bring(e.target.files[0]); e.target.value = ""; });
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("over"); });
 addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("over"); });
 addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("over"); bring(e.dataTransfer.files[0]); });
 addEventListener("paste", e => bring([...e.clipboardData.files][0]));
-addEventListener("hashchange", () => { if (ready) arrive(); });
+addEventListener("hashchange", () => { if (ready) { arrive(); scrollTo({ top: 0, behavior: "smooth" }); } });
 addEventListener("resize", () => { if (ready) { paintAI(); paintMaze(); } });
 
 (async () => {
-  ours = await look(await (await fetch("ai.png")).blob());
-  if (!ours) { $("state").textContent = "The picture didn't load. Try again in a minute."; return; }
+  await Promise.all(Object.keys(POSTED).map(async p => { try { POSTED[p] = await look(await (await fetch(p + ".png")).blob()); } catch {} }));
+  if (!POSTED.ai) { $("state").textContent = "The picture didn't load. Try again in a minute."; return; }
   text = newMaze();
   ready = true;
   arrive();

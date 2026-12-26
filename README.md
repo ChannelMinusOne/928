@@ -68,10 +68,44 @@ To repeat it: Actions, `squares` (everything) or `broken` (one maze, round by ro
 
 A cell keeps twelve numbers, and it doesn't matter which one comes first. The same goes for the nine neurons and for the columns inside each attention head. Let them trade places, in every table at once, and the picture changes while the network stays the same. There are up to 12! × 9! × 2! × 5! × 6! × 4! × 2! ways to do that, about 1.4 × 10²¹. We tried four of them (`measure/shuffled.js`): more than 210 squares looked different, and all answers were the same on 50 of 50 mazes.
 
+## A smiley on its brain
+
+![The same network with a face drawn on it](smiley.png)
+
+792 squares are dark, and dark means zero. Do they have to be? We lit each of them on its own, in the palest color there is (0.0041), and gave the network up to five mazes ([`measure/free.csv`](measure/free.csv)):
+
+| squares | what happens when one of them is lit |
+|---|---|
+| 380 | nothing in five mazes |
+| 25 | it gets one to three of the five right |
+| 387 | it fails the very first maze |
+
+So about half of the zeros have to stay zero.
+
+For a face, many squares have to be lit at once, and they have to be in the right places. The places can be chosen, because the network can be put in another order (see above). But squares that are harmless alone aren't always harmless together: the first eight faces we drew ([`drawings/`](drawings)) solved 0, 0, 0, 0, 0, 0, 6 and 14 of the same 16 mazes.
+
+So a program tried 368 more (`measure/together.c`, a copy of the arithmetic in C). First we were content with a face that solved 60 mazes out of 60, and gave the best-looking one 1,000 others: it solved 990. Then we made the test harder and lit the squares a quarter stronger than they are in the picture. Seven faces solved 250 of 250 like that. We picked one of them, and only then gave it, and the untouched network, 1,000 mazes that no face had ever seen (6001 to 7000):
+
+| picture | lit squares | mazes solved |
+|---|---|---|
+| `ai.png` | 136 | 1,000 of 1,000 |
+| `smiley.png` | 180 | 996 of 1,000 |
+
+`smiley.png` is `ai.png` in another order plus 44 lit squares. The other 12 squares of the face were lit already. To repeat it: Actions, `drawing`, or `node measure/drawing.js smiley.png 6001 7000`.
+
+On the same mazes a second, smaller face ([`drawings/solved-1000.png`](drawings/solved-1000.png)) solved all 1,000. We had settled on the other one before the test, so that one stays.
+
+This is a drawing on a network, not a hidden message, and it is no use for anything. It only shows how much room there is between the weights of one that was written like a program.
+
+On the page, *Paint with a color* shows a dot on every zero that is harmless alone. Draw on them and see how far you get.
+
 ## Files
 
 - `ai.png`: the network
+- `smiley.png`: the same network with a face drawn on it
+- `drawings/`: the first eight faces, which broke it, and two more with what they solved
 - `read.js`: picture to weights and back, also from screenshots
+- `room.js`: which zeros can be lit, for the dots
 - `net.js`, `worker.js`: the arithmetic
 - `maze.js`: makes the mazes and judges the answers
 - `page.js`, `index.html`, `style.css`: the page
@@ -80,7 +114,7 @@ A cell keeps twelve numbers, and it doesn't matter which one comes first. The sa
 
 ## Networks in pictures before this one
 
-[ai-pixel](https://github.com/dvelton/ai-pixel) (three weights in a single pixel), [TensorRGBA](https://github.com/255jli/TensorRGBA), [PixelModel](https://huggingface.co/bench-labs/pixelmodel-v1), [Selfie-aware](https://github.com/AyazAI/selfie-aware) (a photo that recognizes drawings, and survives JPEG), [PNG-weights](https://github.com/Xiermp/PNG-weights) (GPT-2 as a gray picture), and in QR codes [QuirkNet](https://github.com/codetiger/QuirkNet), [ai-in-a-qr-code](https://huggingface.co/Redhanuman/ai-in-a-qr-code) and [mnist-qr](https://github.com/123Satyajeet123/mnist-qr).
+[ai-pixel](https://github.com/dvelton/ai-pixel) (three weights in a single pixel), [TensorRGBA](https://github.com/255jli/TensorRGBA), [PixelModel](https://huggingface.co/bench-labs/pixelmodel-v1), [Selfie-aware](https://github.com/AyazAI/selfie-aware) (a photo that recognizes drawings, and survives JPEG), [PNG-weights](https://github.com/Xiermp/PNG-weights) (GPT-2 as a gray picture), and in QR codes [QuirkNet](https://github.com/codetiger/QuirkNet), [ai-in-a-qr-code](https://huggingface.co/Redhanuman/ai-in-a-qr-code) and [mnist-qr](https://github.com/123Satyajeet123/mnist-qr). And in a video: [This video thinks](https://github.com/divagr18/this-video-thinks) reads digits with nothing but the H.264 decoder that plays it.
 
 ## License
 
